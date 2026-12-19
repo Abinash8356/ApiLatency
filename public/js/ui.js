@@ -669,12 +669,11 @@
     isValidHttpUrl,
     initAuthModal,
     initAppFormModal,
+    buildCurlCommand,
+    copyAsCurl,
     getTheme,
     applyTheme,
     toggleTheme,
-    getChartTheme,
-    copyText,
-    buildCurlCommand,
-    copyAsCurl
+    getChartTheme
   };
 })(window);
