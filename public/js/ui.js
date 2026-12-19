@@ -435,6 +435,146 @@
     };
   }
 
+  function escapeShellSingleQuote(value) {
+    return String(value ?? '').replace(/'/g, "'\\''");
+  }
+
+  function hasHeaderCaseInsensitive(headers, targetName) {
+    const lower = String(targetName || '').toLowerCase();
+    return headers.some((h) => h && String(h.key || '').trim().toLowerCase() === lower);
+  }
+
+  function buildCurlCommand(apiId) {
+    const Storage = window.ApiLatencyStorage;
+    const endpoint = Storage.endpoints.getById(apiId);
+    if (!endpoint) return null;
+    const app = Storage.apps.getById(endpoint.appId);
+    if (!app) return null;
+
+    const method = String(endpoint.method || 'GET').toUpperCase();
+    const authConfig = Storage.auth.getByApp(app.id);
+    const customHeaders = Array.isArray(endpoint.headers)
+      ? endpoint.headers.filter((h) => h && String(h.key || '').trim() !== '')
+      : [];
+
+    let apiKeyQueryParam = null;
+    let hasAuthPlaceholder = false;
+    const headerEntries = customHeaders.map((h) => ({
+      key: String(h.key).trim(),
+      value: String(h.value ?? '')
+    }));
+
+    if (endpoint.authRequired) {
+      if (authConfig.type === 'bearer' && !hasHeaderCaseInsensitive(headerEntries, 'authorization')) {
+        headerEntries.push({ key: 'Authorization', value: 'Bearer <YOUR_TOKEN>' });
+        hasAuthPlaceholder = true;
+      } else if (authConfig.type === 'apikey' && authConfig.apiKeyName) {
+        if (authConfig.apiKeyPlacement === 'query') {
+          apiKeyQueryParam = { name: authConfig.apiKeyName, value: 'YOUR_API_KEY' };
+          hasAuthPlaceholder = true;
+        } else if (!hasHeaderCaseInsensitive(headerEntries, authConfig.apiKeyName)) {
+          headerEntries.push({ key: authConfig.apiKeyName, value: '<YOUR_API_KEY>' });
+          hasAuthPlaceholder = true;
+        }
+      }
+    }
+
+    const body = ['POST', 'PUT', 'PATCH'].includes(method) ? String(endpoint.body || '') : '';
+    if (body.trim() !== '' && !hasHeaderCaseInsensitive(headerEntries, 'content-type')) {
+      try {
+        JSON.parse(body);
+        headerEntries.push({ key: 'Content-Type', value: 'application/json' });
+      } catch (_err) {
+        headerEntries.push({ key: 'Content-Type', value: 'text/plain;charset=UTF-8' });
+      }
+    }
+
+    let fullUrl = Storage.buildFullUrl(app, endpoint, { apiKeyQueryParam });
+    if (apiKeyQueryParam) {
+      fullUrl = fullUrl.replace(`${encodeURIComponent(apiKeyQueryParam.name)}=YOUR_API_KEY`, `${encodeURIComponent(apiKeyQueryParam.name)}=<YOUR_API_KEY>`);
+    }
+
+    const parts = [`curl -X ${method} '${escapeShellSingleQuote(fullUrl)}'`];
+    headerEntries.forEach((h) => {
+      parts.push(`-H '${escapeShellSingleQuote(`${h.key}: ${h.value}`)}'`);
+    });
+    if (body.trim() !== '') {
+      parts.push(`-d '${escapeShellSingleQuote(body)}'`);
+    }
+
+    return {
+      command: parts.join(' \\\n  '),
+      endpoint,
+      hasAuthPlaceholder
+    };
+  }
+
+  async function writeToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_err) {
+        // Fallback below
+      }
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  async function copyAsCurl(apiId, button = null) {
+    const result = buildCurlCommand(apiId);
+    if (!result) {
+      showToast('Unable to build cURL command for this endpoint.', 'danger');
+      return false;
+    }
+
+    const copied = await writeToClipboard(result.command);
+    if (!copied) {
+      showToast('Could not copy to clipboard. Check browser clipboard permissions.', 'warning');
+      return false;
+    }
+
+    if (button) {
+      const originalHtml = button.dataset.curlOrigHtml || button.innerHTML;
+      const originalTitle = button.dataset.curlOrigTitle || button.title;
+      button.dataset.curlOrigHtml = originalHtml;
+      button.dataset.curlOrigTitle = originalTitle;
+      const isIconOnly = button.classList.contains('btn-icon');
+      button.innerHTML = isIconOnly
+        ? '<i class="bi bi-check-lg text-success"></i>'
+        : '<i class="bi bi-check-lg text-success"></i> Copied!';
+      button.title = 'Copied!';
+      clearTimeout(Number(button.dataset.curlTimerId) || 0);
+      const timerId = setTimeout(() => {
+        button.innerHTML = button.dataset.curlOrigHtml || originalHtml;
+        button.title = button.dataset.curlOrigTitle || originalTitle;
+        delete button.dataset.curlOrigHtml;
+        delete button.dataset.curlOrigTitle;
+        delete button.dataset.curlTimerId;
+      }, 1600);
+      button.dataset.curlTimerId = String(timerId);
+    }
+
+    const note = result.hasAuthPlaceholder
+      ? 'Auth placeholder used so secrets are not leaked.'
+      : `Ready to paste in your terminal.`;
+    showToast(note, 'success', `Copied cURL — ${result.endpoint.name}`);
+    return true;
+  }
+
   document.addEventListener('DOMContentLoaded', initSidebar);
 
   window.ApiLatencyUI = {
@@ -455,6 +595,8 @@
     renderThresholdLegend,
     isValidHttpUrl,
     initAuthModal,
-    initAppFormModal
+    initAppFormModal,
+    buildCurlCommand,
+    copyAsCurl
   };
 })(window);

@@ -157,9 +157,14 @@
                 ${endpoint.authRequired ? '<span class="auth-badge auth-configured"><i class="bi bi-shield-lock-fill"></i> Auth Required</span>' : '<span class="auth-badge auth-none"><i class="bi bi-unlock"></i> Public</span>'}
                 ${app ? UI.renderEnvBadge(app.environment) : ''}
               </div>
-              <button type="button" class="btn btn-primary btn-sm" id="cardTestBtn">
-                <i class="bi bi-play-fill"></i> Run Test Now
-              </button>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="copyCurlBtn" title="Copy request as cURL (secrets redacted)">
+                  <i class="bi bi-terminal"></i> Copy cURL
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" id="cardTestBtn">
+                  <i class="bi bi-play-fill"></i> Run Test Now
+                </button>
+              </div>
             </div>
             <div class="full-url-preview mb-2">${UI.escapeHtml(fullUrl)}</div>
             ${endpoint.description ? `<p class="small text-muted mb-0 mt-2">${UI.escapeHtml(endpoint.description)}</p>` : ''}
@@ -307,6 +312,7 @@
 
       document.getElementById('topbarTestBtn')?.addEventListener('click', (e) => bindTest(e.currentTarget));
       document.getElementById('cardTestBtn')?.addEventListener('click', (e) => bindTest(e.currentTarget));
+      document.getElementById('copyCurlBtn')?.addEventListener('click', (e) => UI.copyAsCurl(apiId, e.currentTarget));
 
       container.querySelectorAll('[data-delete-history]').forEach((btn) => {
         btn.addEventListener('click', () => {

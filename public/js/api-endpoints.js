@@ -466,6 +466,9 @@
                   <button type="button" class="btn btn-primary btn-sm" data-action="test" data-id="${UI.escapeHtml(ep.id)}" title="Test API now">
                     <i class="bi bi-play-fill"></i> Test
                   </button>
+                  <button type="button" class="btn btn-outline-secondary btn-sm btn-icon" data-action="curl" data-id="${UI.escapeHtml(ep.id)}" title="Copy as cURL" aria-label="Copy as cURL">
+                    <i class="bi bi-terminal"></i>
+                  </button>
                   <button type="button" class="btn btn-outline-secondary btn-sm btn-icon" data-action="edit" data-id="${UI.escapeHtml(ep.id)}" title="Edit endpoint">
                     <i class="bi bi-pencil"></i>
                   </button>
@@ -492,6 +495,8 @@
       if (action === 'test') {
         await Runner.execute(id, { button: btn });
         render();
+      } else if (action === 'curl') {
+        await UI.copyAsCurl(id, btn);
       } else if (action === 'edit') {
         openEditEndpointModal(id);
       } else if (action === 'delete') {
