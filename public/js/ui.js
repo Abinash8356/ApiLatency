@@ -494,7 +494,6 @@
     };
   }
 
-<<<<<<< HEAD
   function escapeShellSingleQuote(value) {
     return String(value ?? '').replace(/'/g, "'\\''");
   }
@@ -594,6 +593,41 @@
     }
   }
 
+  function setCopyButtonFeedback(button) {
+    if (!button) return;
+    const originalHtml = button.dataset.copyOrigHtml || button.innerHTML;
+    const originalTitle = button.dataset.copyOrigTitle || button.title;
+    button.dataset.copyOrigHtml = originalHtml;
+    button.dataset.copyOrigTitle = originalTitle;
+    const isIconOnly = button.classList.contains('btn-icon') || button.classList.contains('copy-inline-btn');
+    button.innerHTML = isIconOnly
+      ? '<i class="bi bi-check-lg text-success"></i>'
+      : '<i class="bi bi-check-lg text-success"></i> Copied!';
+    button.title = 'Copied!';
+    button.classList.add('is-copied');
+    clearTimeout(Number(button.dataset.copyTimerId) || 0);
+    const timerId = setTimeout(() => {
+      button.innerHTML = button.dataset.copyOrigHtml || originalHtml;
+      button.title = button.dataset.copyOrigTitle || originalTitle;
+      button.classList.remove('is-copied');
+      delete button.dataset.copyOrigHtml;
+      delete button.dataset.copyOrigTitle;
+      delete button.dataset.copyTimerId;
+    }, 1600);
+    button.dataset.copyTimerId = String(timerId);
+  }
+
+  async function copyText(text, { button = null, successMessage = 'Copied to clipboard.', title = null } = {}) {
+    const copied = await writeToClipboard(String(text ?? ''));
+    if (!copied) {
+      showToast('Could not copy to clipboard. Check browser clipboard permissions.', 'warning');
+      return false;
+    }
+    setCopyButtonFeedback(button);
+    showToast(successMessage, 'success', title);
+    return true;
+  }
+
   async function copyAsCurl(apiId, button = null) {
     const result = buildCurlCommand(apiId);
     if (!result) {
@@ -601,47 +635,20 @@
       return false;
     }
 
-    const copied = await writeToClipboard(result.command);
-    if (!copied) {
-      showToast('Could not copy to clipboard. Check browser clipboard permissions.', 'warning');
-      return false;
-    }
-
-    if (button) {
-      const originalHtml = button.dataset.curlOrigHtml || button.innerHTML;
-      const originalTitle = button.dataset.curlOrigTitle || button.title;
-      button.dataset.curlOrigHtml = originalHtml;
-      button.dataset.curlOrigTitle = originalTitle;
-      const isIconOnly = button.classList.contains('btn-icon');
-      button.innerHTML = isIconOnly
-        ? '<i class="bi bi-check-lg text-success"></i>'
-        : '<i class="bi bi-check-lg text-success"></i> Copied!';
-      button.title = 'Copied!';
-      clearTimeout(Number(button.dataset.curlTimerId) || 0);
-      const timerId = setTimeout(() => {
-        button.innerHTML = button.dataset.curlOrigHtml || originalHtml;
-        button.title = button.dataset.curlOrigTitle || originalTitle;
-        delete button.dataset.curlOrigHtml;
-        delete button.dataset.curlOrigTitle;
-        delete button.dataset.curlTimerId;
-      }, 1600);
-      button.dataset.curlTimerId = String(timerId);
-    }
-
     const note = result.hasAuthPlaceholder
       ? 'Auth placeholder used so secrets are not leaked.'
-      : `Ready to paste in your terminal.`;
-    showToast(note, 'success', `Copied cURL — ${result.endpoint.name}`);
-    return true;
+      : 'Ready to paste in your terminal.';
+    return copyText(result.command, {
+      button,
+      successMessage: note,
+      title: `Copied cURL — ${result.endpoint.name}`
+    });
   }
 
-  document.addEventListener('DOMContentLoaded', initSidebar);
-=======
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initSidebar();
   });
->>>>>>> 27e04408b17fd523a0714471f459bba1fabcb922
 
   window.ApiLatencyUI = {
     escapeHtml,
@@ -662,14 +669,12 @@
     isValidHttpUrl,
     initAuthModal,
     initAppFormModal,
-<<<<<<< HEAD
-    buildCurlCommand,
-    copyAsCurl
-=======
     getTheme,
     applyTheme,
     toggleTheme,
-    getChartTheme
->>>>>>> 27e04408b17fd523a0714471f459bba1fabcb922
+    getChartTheme,
+    copyText,
+    buildCurlCommand,
+    copyAsCurl
   };
 })(window);
