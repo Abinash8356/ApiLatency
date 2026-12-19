@@ -47,6 +47,7 @@
       );
       const values = sorted.map((r) => r.responseTime);
       const pointColors = sorted.map((r) => (r.success ? UI.getLatencyColorHex(r.responseTime) : '#ef4444'));
+      const chartTheme = UI.getChartTheme();
 
       historyChart = new window.Chart(canvas, {
         type: 'line',
@@ -56,15 +57,15 @@
             {
               label: 'Response Time (ms)',
               data: values,
-              borderColor: '#2563eb',
-              backgroundColor: 'rgba(37, 99, 235, 0.08)',
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.12)',
               borderWidth: 2,
               fill: true,
               tension: 0.25,
               pointRadius: 4.5,
               pointHoverRadius: 6,
               pointBackgroundColor: pointColors,
-              pointBorderColor: '#ffffff',
+              pointBorderColor: chartTheme.surfaceColor,
               pointBorderWidth: 1.5
             }
           ]
@@ -87,11 +88,13 @@
           scales: {
             y: {
               beginAtZero: true,
-              title: { display: true, text: 'ms' },
-              grid: { color: '#e2e8f0' }
+              title: { display: true, text: 'ms', color: chartTheme.titleColor },
+              ticks: { color: chartTheme.tickColor },
+              grid: { color: chartTheme.gridColor }
             },
             x: {
-              grid: { display: false }
+              grid: { display: false },
+              ticks: { color: chartTheme.tickColor }
             }
           }
         }
@@ -257,7 +260,7 @@
         <div class="al-card">
           <div class="al-card-header">
             <h2 class="al-card-title"><i class="bi bi-clock-history text-secondary"></i> Endpoint Execution History</h2>
-            <span class="badge bg-light text-dark border">${records.length} record(s)</span>
+            <span class="badge bg-body-tertiary text-body border">${records.length} record(s)</span>
           </div>
           <div class="table-responsive">
             <table class="al-table">
@@ -317,6 +320,10 @@
 
       renderChart(records);
     }
+
+    window.addEventListener('apilatency:theme-changed', () => {
+      renderChart(Storage.history.getByApi(apiId));
+    });
 
     render();
   });

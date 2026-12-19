@@ -4,6 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><%= pageTitle %> — <%= appName %></title>
+  <script>
+    (function () {
+      try {
+        var raw = window.localStorage.getItem('apilatency_settings');
+        var parsed = raw ? JSON.parse(raw) : null;
+        var theme = parsed && parsed.theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.setAttribute('data-bs-theme', theme);
+      } catch (_err) {
+        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.setAttribute('data-bs-theme', 'light');
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
   <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css" />
   <link rel="stylesheet" href="/css/style.css" />
