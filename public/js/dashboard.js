@@ -52,6 +52,7 @@
       const labels = withData.map((item) => `${item.ep.method} ${item.ep.name}`);
       const avgData = withData.map((item) => item.stats.avgMs);
       const colors = avgData.map((v) => UI.getLatencyColorHex(v));
+      const chartTheme = UI.getChartTheme();
 
       perfChart = new window.Chart(canvas, {
         type: 'bar',
@@ -84,12 +85,13 @@
           scales: {
             y: {
               beginAtZero: true,
-              title: { display: true, text: 'Response Time (ms)' },
-              grid: { color: '#e2e8f0' }
+              title: { display: true, text: 'Response Time (ms)', color: chartTheme.titleColor },
+              ticks: { color: chartTheme.tickColor },
+              grid: { color: chartTheme.gridColor }
             },
             x: {
               grid: { display: false },
-              ticks: { maxRotation: 30, minRotation: 0 }
+              ticks: { maxRotation: 30, minRotation: 0, color: chartTheme.tickColor }
             }
           }
         }
@@ -158,7 +160,7 @@
                   <div class="min-w-0">
                     <div class="d-flex align-items-center gap-2">
                       ${UI.renderMethodBadge(item.ep.method)}
-                      <a href="/apis/${encodeURIComponent(item.ep.id)}" class="fw-semibold text-decoration-none text-dark text-truncate">
+                      <a href="/apis/${encodeURIComponent(item.ep.id)}" class="fw-semibold text-decoration-none text-body text-truncate">
                         ${UI.escapeHtml(item.ep.name)}
                       </a>
                     </div>
@@ -191,7 +193,7 @@
                   <div class="min-w-0">
                     <div class="d-flex align-items-center gap-2">
                       ${UI.renderMethodBadge(r.method)}
-                      <a href="/apis/${encodeURIComponent(r.apiId)}" class="fw-semibold text-decoration-none text-dark text-truncate">
+                      <a href="/apis/${encodeURIComponent(r.apiId)}" class="fw-semibold text-decoration-none text-body text-truncate">
                         ${UI.escapeHtml(r.apiName)}
                       </a>
                     </div>
@@ -230,6 +232,7 @@
     window.addEventListener('apilatency:data-changed', render);
     window.addEventListener('apilatency:history-updated', render);
     window.addEventListener('apilatency:settings-updated', render);
+    window.addEventListener('apilatency:theme-changed', render);
     render();
   });
 })(window);

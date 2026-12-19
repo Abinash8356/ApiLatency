@@ -89,7 +89,7 @@
               <div class="app-grid-card">
                 <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
                   <div class="min-w-0">
-                    <a href="/applications/${encodeURIComponent(app.id)}" class="text-decoration-none text-dark fw-semibold fs-6 text-truncate d-block">
+                    <a href="/applications/${encodeURIComponent(app.id)}" class="text-decoration-none text-body fw-semibold fs-6 text-truncate d-block">
                       ${UI.escapeHtml(app.name)}
                     </a>
                     <div class="font-mono small text-muted text-truncate" title="${UI.escapeHtml(app.baseUrl)}">
@@ -105,7 +105,7 @@
                   ${UI.renderAuthBadge(app.id)}
                 </div>
 
-                <div class="row g-2 text-center bg-light rounded-2 p-2 mb-3 mt-auto border">
+                <div class="row g-2 text-center bg-body-tertiary rounded-2 p-2 mb-3 mt-auto border">
                   <div class="col-4">
                     <div class="fw-bold">${eps.length}</div>
                     <div class="text-muted" style="font-size: 11px;">Endpoints</div>
