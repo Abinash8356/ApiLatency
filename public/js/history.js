@@ -85,7 +85,7 @@
             <tr>
               <td class="small text-secondary">${UI.escapeHtml(r.appName || '—')}</td>
               <td>
-                ${exists ? `<a href="/apis/${encodeURIComponent(r.apiId)}" class="fw-semibold text-decoration-none text-dark">${UI.escapeHtml(r.apiName)}</a>` : `<span class="fw-semibold text-muted">${UI.escapeHtml(r.apiName)}</span>`}
+                ${exists ? `<a href="/apis/${encodeURIComponent(r.apiId)}" class="fw-semibold text-decoration-none text-body">${UI.escapeHtml(r.apiName)}</a>` : `<span class="fw-semibold text-muted">${UI.escapeHtml(r.apiName)}</span>`}
                 <div class="font-mono text-muted" style="font-size: 11px;">${UI.escapeHtml(r.endpoint)}</div>
               </td>
               <td>${UI.renderMethodBadge(r.method)}</td>

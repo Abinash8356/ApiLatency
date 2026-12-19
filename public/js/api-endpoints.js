@@ -448,7 +448,7 @@
           return `
             <tr>
               <td>
-                <a href="/apis/${encodeURIComponent(ep.id)}" class="fw-semibold text-decoration-none text-dark">
+                <a href="/apis/${encodeURIComponent(ep.id)}" class="fw-semibold text-decoration-none text-body">
                   ${UI.escapeHtml(ep.name)}
                 </a>
                 ${ep.authRequired ? '<i class="bi bi-shield-lock text-primary ms-1" title="Authentication Required"></i>' : ''}

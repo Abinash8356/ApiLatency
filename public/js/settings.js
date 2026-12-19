@@ -14,6 +14,7 @@
     const timeoutInput = document.getElementById('setRequestTimeout');
     const maxHistInput = document.getElementById('setMaxHistory');
     const confirmMutatingInput = document.getElementById('setConfirmMutating');
+    const themeSelect = document.getElementById('setTheme');
     const legendEl = document.getElementById('settingsThresholdPreview');
     const usageContainer = document.getElementById('storageUsageContainer');
     const originEl = document.getElementById('currentOriginText');
@@ -27,6 +28,7 @@
       timeoutInput.value = s.requestTimeoutMs / 1000;
       maxHistInput.value = s.maxHistoryEntries;
       confirmMutatingInput.checked = s.confirmMutatingRequests;
+      if (themeSelect) themeSelect.value = s.theme;
       if (legendEl) legendEl.innerHTML = UI.renderThresholdLegend();
     }
 
@@ -64,7 +66,7 @@
                   `
                 )
                 .join('')}
-              <tr class="table-light">
+              <tr class="al-table-total">
                 <td colspan="3" class="fw-semibold">Total Used</td>
                 <td class="text-end font-mono fw-semibold">${UI.escapeHtml(UI.formatBytes(usage.totalBytes))}</td>
               </tr>
@@ -103,12 +105,27 @@
         slowThresholdMs: Math.round(slow),
         requestTimeoutMs: Math.round(timeoutSec * 1000),
         maxHistoryEntries: Math.round(maxHist),
-        confirmMutatingRequests: confirmMutatingInput.checked
+        confirmMutatingRequests: confirmMutatingInput.checked,
+        theme: themeSelect ? themeSelect.value : Storage.settings.get().theme
       });
 
+      UI.applyTheme(Storage.settings.get().theme);
       loadSettings();
       renderUsage();
       UI.showToast('Settings saved successfully.', 'success');
+    });
+
+    themeSelect?.addEventListener('change', () => {
+      const nextTheme = themeSelect.value === 'dark' ? 'dark' : 'light';
+      Storage.settings.save({ theme: nextTheme });
+      UI.applyTheme(nextTheme);
+      renderUsage();
+    });
+
+    window.addEventListener('apilatency:theme-changed', (e) => {
+      if (themeSelect && e.detail?.theme) {
+        themeSelect.value = e.detail.theme;
+      }
     });
 
     document.getElementById('resetSettingsBtn')?.addEventListener('click', async () => {
@@ -147,6 +164,7 @@
       });
       if (!confirmed) return;
       Storage.clearAll();
+      UI.applyTheme(Storage.settings.get().theme);
       loadSettings();
       renderUsage();
       UI.showToast('All ApiLatency data has been cleared from localStorage.', 'info');

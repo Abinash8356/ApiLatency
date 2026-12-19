@@ -116,6 +116,7 @@
       empty.classList.add('d-none');
 
       const top = apiRows.slice(0, 12);
+      const chartTheme = UI.getChartTheme();
       charts.comparison = new window.Chart(canvas, {
         type: 'bar',
         data: {
@@ -144,10 +145,10 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'top' } },
+          plugins: { legend: { position: 'top', labels: { color: chartTheme.legendColor } } },
           scales: {
-            y: { beginAtZero: true, title: { display: true, text: 'ms' }, grid: { color: '#e2e8f0' } },
-            x: { grid: { display: false } }
+            y: { beginAtZero: true, title: { display: true, text: 'ms', color: chartTheme.titleColor }, ticks: { color: chartTheme.tickColor }, grid: { color: chartTheme.gridColor } },
+            x: { grid: { display: false }, ticks: { color: chartTheme.tickColor } }
           }
         }
       });
@@ -174,6 +175,7 @@
       canvas.parentElement.classList.remove('d-none');
       empty.classList.add('d-none');
 
+      const chartTheme = UI.getChartTheme();
       charts.history = new window.Chart(canvas, {
         type: 'line',
         data: {
@@ -184,12 +186,13 @@
             {
               label: 'Response Time (ms)',
               data: series.map((r) => r.responseTime),
-              borderColor: '#2563eb',
-              backgroundColor: 'rgba(37, 99, 235, 0.1)',
+              borderColor: '#3b82f6',
+              backgroundColor: 'rgba(59, 130, 246, 0.12)',
               fill: true,
               tension: 0.25,
               borderWidth: 2,
               pointBackgroundColor: series.map((r) => (r.success ? UI.getLatencyColorHex(r.responseTime) : '#ef4444')),
+              pointBorderColor: chartTheme.surfaceColor,
               pointRadius: 4
             }
           ]
@@ -209,8 +212,8 @@
             }
           },
           scales: {
-            y: { beginAtZero: true, title: { display: true, text: 'ms' }, grid: { color: '#e2e8f0' } },
-            x: { grid: { display: false } }
+            y: { beginAtZero: true, title: { display: true, text: 'ms', color: chartTheme.titleColor }, ticks: { color: chartTheme.tickColor }, grid: { color: chartTheme.gridColor } },
+            x: { grid: { display: false }, ticks: { color: chartTheme.tickColor } }
           }
         }
       });
@@ -231,6 +234,7 @@
       canvas.parentElement.classList.remove('d-none');
       empty.classList.add('d-none');
 
+      const chartTheme = UI.getChartTheme();
       charts.successFail = new window.Chart(canvas, {
         type: 'doughnut',
         data: {
@@ -240,7 +244,7 @@
               data: [metrics.successCount, metrics.failCount],
               backgroundColor: ['#10b981', '#ef4444'],
               borderWidth: 2,
-              borderColor: '#ffffff'
+              borderColor: chartTheme.surfaceColor
             }
           ]
         },
@@ -249,7 +253,7 @@
           maintainAspectRatio: false,
           cutout: '64%',
           plugins: {
-            legend: { position: 'bottom' }
+            legend: { position: 'bottom', labels: { color: chartTheme.legendColor } }
           }
         }
       });
@@ -288,6 +292,7 @@
         }
       });
 
+      const chartTheme = UI.getChartTheme();
       charts.distribution = new window.Chart(canvas, {
         type: 'bar',
         data: {
@@ -307,8 +312,8 @@
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#e2e8f0' } },
-            x: { grid: { display: false } }
+            y: { beginAtZero: true, ticks: { precision: 0, color: chartTheme.tickColor }, grid: { color: chartTheme.gridColor } },
+            x: { grid: { display: false }, ticks: { color: chartTheme.tickColor } }
           }
         }
       });
@@ -371,7 +376,7 @@
             (r) => `
               <tr>
                 <td>
-                  <a href="/apis/${encodeURIComponent(r.apiId)}" class="fw-semibold text-decoration-none text-dark">
+                  <a href="/apis/${encodeURIComponent(r.apiId)}" class="fw-semibold text-decoration-none text-body">
                     ${UI.escapeHtml(r.apiName)}
                   </a>
                 </td>
@@ -418,6 +423,7 @@
 
     window.addEventListener('apilatency:history-updated', render);
     window.addEventListener('apilatency:settings-updated', render);
+    window.addEventListener('apilatency:theme-changed', render);
 
     populateFilters();
     render();

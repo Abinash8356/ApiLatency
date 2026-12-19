@@ -216,6 +216,65 @@
     }
   }
 
+  function getTheme() {
+    return window.ApiLatencyStorage.settings.get().theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function applyTheme(theme) {
+    const normalized = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', normalized);
+    document.documentElement.setAttribute('data-bs-theme', normalized);
+    syncThemeToggleButton(normalized);
+    return normalized;
+  }
+
+  function syncThemeToggleButton(theme) {
+    const btn = document.getElementById('themeToggleBtn');
+    if (!btn) return;
+    const isDark = theme === 'dark';
+    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.setAttribute('aria-pressed', String(isDark));
+    btn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+    btn.innerHTML = isDark
+      ? '<i class="bi bi-sun-fill"></i><span class="d-none d-sm-inline">Light</span>'
+      : '<i class="bi bi-moon-stars-fill"></i><span class="d-none d-sm-inline">Dark</span>';
+  }
+
+  function toggleTheme() {
+    const next = getTheme() === 'dark' ? 'light' : 'dark';
+    window.ApiLatencyStorage.settings.save({ theme: next });
+    return applyTheme(next);
+  }
+
+  function getChartTheme() {
+    const isDark = getTheme() === 'dark';
+    return {
+      gridColor: isDark ? 'rgba(148, 163, 184, 0.16)' : '#e2e8f0',
+      tickColor: isDark ? '#94a3b8' : '#64748b',
+      titleColor: isDark ? '#cbd5e1' : '#475569',
+      legendColor: isDark ? '#cbd5e1' : '#334155',
+      surfaceColor: isDark ? '#111827' : '#ffffff'
+    };
+  }
+
+  function initTheme() {
+    applyTheme(getTheme());
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) {
+      btn.addEventListener('click', toggleTheme);
+    }
+    window.addEventListener('apilatency:theme-changed', (e) => {
+      applyTheme(e.detail?.theme || getTheme());
+    });
+    window.addEventListener('storage', (e) => {
+      if (e.key === window.ApiLatencyStorage.KEYS.SETTINGS) {
+        const theme = getTheme();
+        applyTheme(theme);
+        window.dispatchEvent(new CustomEvent('apilatency:theme-changed', { detail: { theme } }));
+      }
+    });
+  }
+
   // Mobile sidebar setup
   function initSidebar() {
     const btn = document.getElementById('mobileMenuBtn');
@@ -435,7 +494,10 @@
     };
   }
 
-  document.addEventListener('DOMContentLoaded', initSidebar);
+  document.addEventListener('DOMContentLoaded', () => {
+    initTheme();
+    initSidebar();
+  });
 
   window.ApiLatencyUI = {
     escapeHtml,
@@ -455,6 +517,10 @@
     renderThresholdLegend,
     isValidHttpUrl,
     initAuthModal,
-    initAppFormModal
+    initAppFormModal,
+    getTheme,
+    applyTheme,
+    toggleTheme,
+    getChartTheme
   };
 })(window);

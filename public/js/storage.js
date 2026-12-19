@@ -19,7 +19,8 @@
     slowThresholdMs: 1000,
     requestTimeoutMs: 10000,
     confirmMutatingRequests: true,
-    maxHistoryEntries: 1000
+    maxHistoryEntries: 1000,
+    theme: 'light'
   });
 
   function generateId(prefix = 'id') {
@@ -428,6 +429,10 @@
     computeMetrics
   };
 
+  function normalizeTheme(value) {
+    return value === 'dark' ? 'dark' : 'light';
+  }
+
   const settings = {
     get() {
       const stored = get(KEYS.SETTINGS, {});
@@ -437,6 +442,7 @@
       merged.requestTimeoutMs = Math.max(1000, Number(merged.requestTimeoutMs) || DEFAULT_SETTINGS.requestTimeoutMs);
       merged.maxHistoryEntries = Math.max(50, Number(merged.maxHistoryEntries) || DEFAULT_SETTINGS.maxHistoryEntries);
       merged.confirmMutatingRequests = Boolean(merged.confirmMutatingRequests);
+      merged.theme = normalizeTheme(merged.theme);
       return merged;
     },
     save(patch) {
@@ -450,13 +456,21 @@
       next.requestTimeoutMs = Math.max(1000, Number(next.requestTimeoutMs) || DEFAULT_SETTINGS.requestTimeoutMs);
       next.maxHistoryEntries = Math.max(50, Number(next.maxHistoryEntries) || DEFAULT_SETTINGS.maxHistoryEntries);
       next.confirmMutatingRequests = Boolean(next.confirmMutatingRequests);
+      next.theme = normalizeTheme(next.theme);
       save(KEYS.SETTINGS, next);
       dispatchChange('apilatency:settings-updated', { settings: next });
+      if (next.theme !== current.theme) {
+        dispatchChange('apilatency:theme-changed', { theme: next.theme });
+      }
       return next;
     },
     reset() {
+      const prevTheme = this.get().theme;
       save(KEYS.SETTINGS, { ...DEFAULT_SETTINGS });
       dispatchChange('apilatency:settings-updated', { settings: { ...DEFAULT_SETTINGS } });
+      if (DEFAULT_SETTINGS.theme !== prevTheme) {
+        dispatchChange('apilatency:theme-changed', { theme: DEFAULT_SETTINGS.theme });
+      }
       return { ...DEFAULT_SETTINGS };
     },
     defaults: DEFAULT_SETTINGS

@@ -21,7 +21,7 @@
           </div>
 
           <div class="col-12">
-            <div class="bg-light border rounded-2 p-2 px-3" id="settingsThresholdPreview"></div>
+            <div class="bg-body-tertiary border rounded-2 p-2 px-3" id="settingsThresholdPreview"></div>
           </div>
 
           <div class="col-sm-6">
@@ -33,6 +33,15 @@
             <label for="setMaxHistory" class="form-label">Max History Records</label>
             <input type="number" class="form-control font-mono" id="setMaxHistory" min="50" max="10000" step="50" required />
             <div class="form-text">Oldest entries trim automatically beyond this cap.</div>
+          </div>
+
+          <div class="col-sm-6">
+            <label for="setTheme" class="form-label">Appearance</label>
+            <select class="form-select" id="setTheme">
+              <option value="light">Light Mode</option>
+              <option value="dark">Dark Mode</option>
+            </select>
+            <div class="form-text">Also switchable anytime from the top bar.</div>
           </div>
 
           <div class="col-12">
