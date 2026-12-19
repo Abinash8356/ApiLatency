@@ -494,7 +494,6 @@
     };
   }
 
-<<<<<<< HEAD
   function escapeShellSingleQuote(value) {
     return String(value ?? '').replace(/'/g, "'\\''");
   }
@@ -635,13 +634,10 @@
     return true;
   }
 
-  document.addEventListener('DOMContentLoaded', initSidebar);
-=======
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
     initSidebar();
   });
->>>>>>> 27e04408b17fd523a0714471f459bba1fabcb922
 
   window.ApiLatencyUI = {
     escapeHtml,
@@ -662,14 +658,11 @@
     isValidHttpUrl,
     initAuthModal,
     initAppFormModal,
-<<<<<<< HEAD
     buildCurlCommand,
-    copyAsCurl
-=======
+    copyAsCurl,
     getTheme,
     applyTheme,
     toggleTheme,
     getChartTheme
->>>>>>> 27e04408b17fd523a0714471f459bba1fabcb922
   };
 })(window);

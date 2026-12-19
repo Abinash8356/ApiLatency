@@ -16,8 +16,25 @@
     const countBadge = document.getElementById('histCountBadge');
     const topbarActions = document.getElementById('topbarActions');
 
+    function escapeCsvCell(value) {
+      let str = String(value ?? '');
+      // Prevent spreadsheet formula injection
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
+      if (/[",\r\n]/.test(str)) {
+        return `"${str.replace(/"/g, '""')}"`;
+      }
+      return str;
+    }
+
+    let currentFiltered = [];
+
     if (topbarActions) {
       topbarActions.innerHTML = `
+        <button type="button" class="btn btn-outline-secondary btn-sm" id="exportHistoryCsvBtn" title="Export currently visible history rows as CSV">
+          <i class="bi bi-download"></i> Export CSV
+        </button>
         <button type="button" class="btn btn-outline-danger btn-sm" id="clearAllHistoryBtn">
           <i class="bi bi-trash"></i> Clear All History
         </button>
@@ -50,10 +67,15 @@
         return true;
       });
 
+      currentFiltered = filtered;
+
       if (countBadge) countBadge.textContent = `${filtered.length} of ${all.length} record(s)`;
 
       const clearBtn = document.getElementById('clearAllHistoryBtn');
       if (clearBtn) clearBtn.disabled = all.length === 0;
+
+      const exportBtn = document.getElementById('exportHistoryCsvBtn');
+      if (exportBtn) exportBtn.disabled = filtered.length === 0;
 
       if (all.length === 0) {
         tbody.innerHTML = `
@@ -126,6 +148,55 @@
         UI.showToast('History record removed.', 'info');
         render();
       }
+    });
+
+    document.getElementById('exportHistoryCsvBtn')?.addEventListener('click', () => {
+      if (currentFiltered.length === 0) {
+        UI.showToast('No history rows to export.', 'warning');
+        return;
+      }
+
+      const headers = [
+        'Application',
+        'API Name',
+        'Method',
+        'Endpoint',
+        'Response Time (ms)',
+        'HTTP Status',
+        'Result',
+        'Error Details',
+        'Timestamp (ISO)'
+      ];
+
+      const lines = [
+        headers.map(escapeCsvCell).join(','),
+        ...currentFiltered.map((r) => [
+          r.appName || '',
+          r.apiName || '',
+          r.method || '',
+          r.endpoint || '',
+          r.responseTime ?? '',
+          r.statusCode !== null && r.statusCode !== undefined ? r.statusCode : (r.errorType || ''),
+          r.success ? 'Success' : 'Failed',
+          r.errorMessage || '',
+          r.timestamp || ''
+        ].map(escapeCsvCell).join(','))
+      ];
+
+      const csvContent = lines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `apilatency-history-${stamp}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      UI.showToast(`Exported ${currentFiltered.length} history record(s) to CSV.`, 'success');
     });
 
     document.getElementById('clearAllHistoryBtn')?.addEventListener('click', async () => {
