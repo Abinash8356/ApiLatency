@@ -1,0 +1,41 @@
+<%- include('partials/head', { appName, pageTitle, pageSubtitle, activeNav, routeParams }) %>
+
+<!-- Search & Filter Bar -->
+<div class="al-card mb-4">
+  <div class="al-card-body py-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+          <input type="search" class="form-control" id="appSearchInput" placeholder="Search applications by name, base URL, or description..." />
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select form-select-sm" id="appEnvFilter">
+          <option value="">All Environments</option>
+          <option value="Local">Local</option>
+          <option value="Development">Development</option>
+          <option value="Staging">Staging</option>
+          <option value="Production">Production</option>
+        </select>
+      </div>
+      <div class="col-md-3 text-md-end small text-muted">
+        <i class="bi bi-shield-lock"></i> Auth is configured per app
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Applications Cards Grid -->
+<div class="row g-3" id="applicationsGrid"></div>
+
+<!-- Shared Security Notice -->
+<div class="security-notice mt-4">
+  <i class="bi bi-shield-exclamation"></i>
+  <div>
+    <strong>Security Reminder:</strong> All application configurations and authentication tokens are stored in browser <code>localStorage</code>, which is <strong>not encrypted</strong>. Do not store real production credentials here.
+  </div>
+</div>
+
+<%- include('partials/app-modals') %>
+<%- include('partials/footer', { includeChartJs, pageScript }) %>

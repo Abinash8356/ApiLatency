@@ -1,0 +1,133 @@
+<!-- Reusable Application Create/Edit Modal -->
+<div class="modal fade" id="applicationModal" tabindex="-1" aria-labelledby="applicationModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="applicationForm" novalidate>
+      <div class="modal-header">
+        <h5 class="modal-title fw-semibold" id="applicationModalLabel">Add Application</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="appFormId" />
+        <div class="mb-3">
+          <label for="appFormName" class="form-label">Application Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="appFormName" placeholder="e.g., SAM Backend" required maxlength="100" />
+          <div class="invalid-feedback">Please enter an application name.</div>
+        </div>
+        <div class="mb-3">
+          <label for="appFormBaseUrl" class="form-label">Base URL <span class="text-danger">*</span></label>
+          <input type="url" class="form-control font-mono" id="appFormBaseUrl" placeholder="https://api.example.com" required />
+          <div class="form-text">Include protocol (<code>http://</code> or <code>https://</code>). Trailing slash is handled automatically.</div>
+          <div class="invalid-feedback">Please enter a valid HTTP or HTTPS base URL.</div>
+        </div>
+        <div class="mb-3">
+          <label for="appFormEnvironment" class="form-label">Environment <span class="text-danger">*</span></label>
+          <select class="form-select" id="appFormEnvironment" required>
+            <option value="Local">Local</option>
+            <option value="Development" selected>Development</option>
+            <option value="Staging">Staging</option>
+            <option value="Production">Production</option>
+          </select>
+        </div>
+        <div class="mb-0">
+          <label for="appFormDescription" class="form-label">Description</label>
+          <textarea class="form-control" id="appFormDescription" rows="2" placeholder="Optional notes about this service or API" maxlength="400"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="appFormSubmitBtn">
+          <i class="bi bi-check-lg"></i> Save Application
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Reusable Application Authentication Modal -->
+<div class="modal fade" id="authConfigModal" tabindex="-1" aria-labelledby="authConfigModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="authConfigForm" novalidate>
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title fw-semibold" id="authConfigModalLabel">Authentication Configuration</h5>
+          <div class="small text-muted" id="authModalAppName">Application</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="authFormAppId" />
+
+        <div class="security-notice mb-3">
+          <i class="bi bi-shield-exclamation"></i>
+          <div>
+            <strong>Local Storage Notice:</strong> Browser <code>localStorage</code> is <strong>not encrypted</strong> and is not suitable for production secrets. Use temporary development tokens only and never commit real tokens to Git.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="authFormType" class="form-label">Authentication Type</label>
+          <select class="form-select" id="authFormType">
+            <option value="none">No Authentication</option>
+            <option value="bearer">Bearer Token (JWT)</option>
+            <option value="apikey">API Key</option>
+          </select>
+        </div>
+
+        <!-- Bearer JWT Section -->
+        <div id="authBearerSection" class="d-none">
+          <div class="mb-2">
+            <label for="authFormToken" class="form-label">JWT / Bearer Token</label>
+            <div class="input-group">
+              <input type="password" class="form-control font-mono" id="authFormToken" placeholder="Paste your bearer token here" autocomplete="off" spellcheck="false" />
+              <button class="btn btn-outline-secondary" type="button" id="toggleBearerVisibility" title="Show/Hide token">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="form-text">
+              Automatically sent as <code>Authorization: Bearer &lt;token&gt;</code> for endpoints with Authentication Required enabled. Never logged to console.
+            </div>
+          </div>
+        </div>
+
+        <!-- API Key Section -->
+        <div id="authApiKeySection" class="d-none">
+          <div class="mb-3">
+            <label for="authFormApiKeyPlacement" class="form-label">Send API Key In</label>
+            <select class="form-select" id="authFormApiKeyPlacement">
+              <option value="header">HTTP Header</option>
+              <option value="query">Query Parameter</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="authFormApiKeyName" class="form-label">Header / Parameter Name</label>
+            <input type="text" class="form-control font-mono" id="authFormApiKeyName" placeholder="X-API-Key" />
+          </div>
+          <div class="mb-2">
+            <label for="authFormApiKeyValue" class="form-label">API Key Value</label>
+            <div class="input-group">
+              <input type="password" class="form-control font-mono" id="authFormApiKeyValue" placeholder="Paste your API key" autocomplete="off" spellcheck="false" />
+              <button class="btn btn-outline-secondary" type="button" id="toggleApiKeyVisibility" title="Show/Hide API key">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="authNoneSection" class="text-muted small py-2">
+          Requests for this application will not attach any automatic authentication headers.
+        </div>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline-danger btn-sm" id="clearAuthBtn">
+          <i class="bi bi-trash"></i> Remove Credentials
+        </button>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-shield-check"></i> Save Auth Config
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

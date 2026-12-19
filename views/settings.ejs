@@ -1,0 +1,123 @@
+<%- include('partials/head', { appName, pageTitle, pageSubtitle, activeNav, routeParams }) %>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <!-- Monitoring Thresholds & Runner Settings -->
+    <div class="al-card mb-4">
+      <div class="al-card-header">
+        <h2 class="al-card-title"><i class="bi bi-sliders text-primary"></i> Monitoring &amp; Threshold Settings</h2>
+      </div>
+      <form class="al-card-body" id="settingsForm">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <label for="setFastThreshold" class="form-label">Fast Threshold (ms)</label>
+            <input type="number" class="form-control font-mono" id="setFastThreshold" min="10" step="10" required />
+            <div class="form-text">Green indicator below this value.</div>
+          </div>
+          <div class="col-sm-6">
+            <label for="setSlowThreshold" class="form-label">Slow Threshold (ms)</label>
+            <input type="number" class="form-control font-mono" id="setSlowThreshold" min="20" step="10" required />
+            <div class="form-text">Orange between fast &amp; slow; red above.</div>
+          </div>
+
+          <div class="col-12">
+            <div class="bg-light border rounded-2 p-2 px-3" id="settingsThresholdPreview"></div>
+          </div>
+
+          <div class="col-sm-6">
+            <label for="setRequestTimeout" class="form-label">Request Timeout (seconds)</label>
+            <input type="number" class="form-control font-mono" id="setRequestTimeout" min="1" max="120" step="1" required />
+            <div class="form-text">Default: 10 seconds. Aborts hung requests.</div>
+          </div>
+          <div class="col-sm-6">
+            <label for="setMaxHistory" class="form-label">Max History Records</label>
+            <input type="number" class="form-control font-mono" id="setMaxHistory" min="50" max="10000" step="50" required />
+            <div class="form-text">Oldest entries trim automatically beyond this cap.</div>
+          </div>
+
+          <div class="col-12">
+            <div class="form-check form-switch mt-1">
+              <input class="form-check-input" type="checkbox" role="switch" id="setConfirmMutating" />
+              <label class="form-check-label fw-medium" for="setConfirmMutating">
+                Warn before executing state-changing requests (POST, PUT, PATCH, DELETE)
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-3" />
+
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="resetSettingsBtn">
+            <i class="bi bi-arrow-counterclockwise"></i> Reset Defaults
+          </button>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i class="bi bi-check-lg"></i> Save Settings
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Local Storage Usage -->
+    <div class="al-card">
+      <div class="al-card-header">
+        <h2 class="al-card-title"><i class="bi bi-database text-secondary"></i> Browser localStorage Usage</h2>
+      </div>
+      <div id="storageUsageContainer"></div>
+      <div class="al-card-body border-top d-flex flex-wrap justify-content-between gap-2">
+        <button type="button" class="btn btn-outline-warning btn-sm" id="settingsClearHistoryBtn">
+          <i class="bi bi-eraser"></i> Clear Monitoring History
+        </button>
+        <button type="button" class="btn btn-outline-danger btn-sm" id="settingsClearAllBtn">
+          <i class="bi bi-trash"></i> Clear All Local Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <!-- Security Disclosure -->
+    <div class="al-card mb-4">
+      <div class="al-card-header">
+        <h2 class="al-card-title"><i class="bi bi-shield-exclamation text-warning"></i> Security Considerations</h2>
+      </div>
+      <div class="al-card-body small text-secondary d-flex flex-column gap-2">
+        <p class="mb-1">
+          <strong>Unencrypted Storage:</strong> Browser <code>localStorage</code> is stored in plain text inside your browser profile. It is <strong>not suitable for production secrets</strong>, live customer tokens, or long-lived API keys.
+        </p>
+        <p class="mb-1">
+          <strong>No Credential Logging:</strong> ApiLatency never logs JWT tokens, API keys, or <code>Authorization</code> headers to the console or monitoring history.
+        </p>
+        <p class="mb-1">
+          <strong>No Response Body Storage:</strong> Only timing, status codes, and error metadata are stored in history — full API payloads are discarded immediately.
+        </p>
+        <p class="mb-0">
+          <strong>Version Control:</strong> Never commit real tokens or credentials to Git.
+        </p>
+      </div>
+    </div>
+
+    <!-- CORS Explanation -->
+    <div class="al-card">
+      <div class="al-card-header">
+        <h2 class="al-card-title"><i class="bi bi-globe text-primary"></i> Browser CORS Requirements</h2>
+      </div>
+      <div class="al-card-body small text-secondary d-flex flex-column gap-2">
+        <p class="mb-1">
+          All API requests execute directly from your browser using the native Fetch API. ApiLatency intentionally does <strong>not</strong> proxy requests through Node.js to bypass browser security.
+        </p>
+        <p class="mb-1">
+          Target APIs must return appropriate CORS headers allowing this origin:
+        </p>
+        <pre class="code-block">Access-Control-Allow-Origin: <span id="currentOriginText">http://localhost:3000</span>
+Access-Control-Allow-Headers: Authorization, Content-Type
+Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE</pre>
+        <p class="mb-0 mt-1">
+          Tip: You can verify ApiLatency immediately by adding a local application pointing to this server's built-in <code>/health</code> endpoint.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer', { includeChartJs, pageScript }) %>

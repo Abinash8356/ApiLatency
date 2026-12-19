@@ -1,0 +1,65 @@
+<%- include('partials/head', { appName, pageTitle, pageSubtitle, activeNav, routeParams }) %>
+
+<!-- Cross-App Filters -->
+<div class="al-card mb-4">
+  <div class="al-card-body py-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+          <input type="search" class="form-control" id="epSearchInput" placeholder="Search name, path, or application..." />
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select form-select-sm" id="epAppFilter">
+          <option value="">All Applications</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select form-select-sm" id="epMethodFilter">
+          <option value="">All Methods</option>
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="PATCH">PATCH</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </div>
+      <div class="col-md-3 text-md-end" id="thresholdLegendContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Endpoints Table -->
+<div class="al-card">
+  <div class="table-responsive">
+    <table class="al-table">
+      <thead>
+        <tr>
+          <th>API Name</th>
+          <th>Application</th>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Last Response</th>
+          <th>Average</th>
+          <th>Min</th>
+          <th>Max</th>
+          <th>Last Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="endpointsTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Browser CORS Note -->
+<div class="info-notice mt-4">
+  <i class="bi bi-info-circle-fill text-primary fs-6"></i>
+  <div>
+    <strong>Direct Browser Execution:</strong> Requests are executed directly from your browser using the Fetch API. Target APIs must allow CORS requests from this origin. ApiLatency does not use a server-side proxy to bypass browser security.
+  </div>
+</div>
+
+<%- include('partials/api-modal') %>
+<%- include('partials/footer', { includeChartJs, pageScript }) %>

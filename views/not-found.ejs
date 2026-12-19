@@ -1,0 +1,14 @@
+<%- include('partials/head', { appName, pageTitle, pageSubtitle, activeNav, routeParams }) %>
+
+<div class="al-card">
+  <div class="empty-state py-5">
+    <div class="empty-state-icon"><i class="bi bi-compass"></i></div>
+    <h5>404 — Page Not Found</h5>
+    <p>The page you requested does not exist in ApiLatency.</p>
+    <a href="/" class="btn btn-primary btn-sm">
+      <i class="bi bi-speedometer2"></i> Return to Dashboard
+    </a>
+  </div>
+</div>
+
+<%- include('partials/footer', { includeChartJs, pageScript }) %>

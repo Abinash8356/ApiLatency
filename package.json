@@ -1,0 +1,26 @@
+{
+  "name": "apilatency",
+  "version": "1.0.0",
+  "description": "Lightweight local API response-time monitoring tool built with Node.js, Express, EJS, and browser localStorage.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "api",
+    "latency",
+    "monitoring",
+    "express",
+    "ejs"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
+    "chart.js": "^4.4.7",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2"
+  }
+}

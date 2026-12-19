@@ -1,0 +1,192 @@
+<%- include('partials/head', { appName, pageTitle, pageSubtitle, activeNav, routeParams }) %>
+
+<!-- Filters Panel -->
+<div class="al-card mb-4">
+  <div class="al-card-body py-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-sm-6 col-lg-3">
+        <label for="anaAppFilter" class="form-label mb-1">Application</label>
+        <select class="form-select form-select-sm" id="anaAppFilter">
+          <option value="">All Applications</option>
+        </select>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <label for="anaApiFilter" class="form-label mb-1">API Endpoint</label>
+        <select class="form-select form-select-sm" id="anaApiFilter">
+          <option value="">All API Endpoints</option>
+        </select>
+      </div>
+      <div class="col-sm-4 col-lg-2">
+        <label for="anaMethodFilter" class="form-label mb-1">Method</label>
+        <select class="form-select form-select-sm" id="anaMethodFilter">
+          <option value="">All Methods</option>
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+          <option value="PUT">PUT</option>
+          <option value="PATCH">PATCH</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+      </div>
+      <div class="col-sm-4 col-lg-2">
+        <label for="anaRangeFilter" class="form-label mb-1">Date Range</label>
+        <select class="form-select form-select-sm" id="anaRangeFilter">
+          <option value="all">All Time</option>
+          <option value="today">Today</option>
+          <option value="7d">Last 7 Days</option>
+          <option value="30d">Last 30 Days</option>
+          <option value="custom">Custom Range</option>
+        </select>
+      </div>
+      <div class="col-sm-4 col-lg-2 text-lg-end">
+        <button type="button" class="btn btn-outline-secondary btn-sm w-100" id="anaResetFiltersBtn">
+          <i class="bi bi-arrow-counterclockwise"></i> Reset Filters
+        </button>
+      </div>
+    </div>
+
+    <div class="row g-2 mt-2 d-none" id="anaCustomDateGroup">
+      <div class="col-sm-6 col-md-3">
+        <label for="anaStartDate" class="form-label mb-1">Start Date</label>
+        <input type="date" class="form-control form-control-sm" id="anaStartDate" />
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <label for="anaEndDate" class="form-label mb-1">End Date</label>
+        <input type="date" class="form-control form-control-sm" id="anaEndDate" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Summary KPI Strip -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label mb-1">Total Requests</div>
+      <div class="kpi-value" id="anaTotalReq">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label mb-1">Successful</div>
+      <div class="kpi-value text-success" id="anaSuccessReq">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label mb-1">Failed</div>
+      <div class="kpi-value text-danger" id="anaFailReq">0</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label mb-1">Success Rate</div>
+      <div class="kpi-value" id="anaSuccessPct">—</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label mb-1">Fastest API</div>
+      <div class="kpi-value font-mono" style="font-size: 19px;" id="anaFastestVal">—</div>
+      <div class="kpi-meta" id="anaFastestMeta">No data</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="kpi-card">
+      <div class="kpi-label mb-1">Slowest API</div>
+      <div class="kpi-value font-mono" style="font-size: 19px;" id="anaSlowestVal">—</div>
+      <div class="kpi-meta" id="anaSlowestMeta">No data</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-7">
+    <div class="al-card h-100">
+      <div class="al-card-header">
+        <h2 class="al-card-title"><i class="bi bi-bar-chart-fill text-primary"></i> API Response-Time Comparison</h2>
+        <span class="small text-muted">Avg / Min / Max (ms)</span>
+      </div>
+      <div class="al-card-body">
+        <div class="chart-wrapper"><canvas id="chartComparison"></canvas></div>
+        <div class="empty-state py-5 d-none" id="emptyComparison">
+          <p class="mb-0">No latency comparison data for the current filters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="al-card h-100">
+      <div class="al-card-header">
+        <h2 class="al-card-title"><i class="bi bi-pie-chart-fill text-success"></i> Success vs Failure</h2>
+      </div>
+      <div class="al-card-body d-flex align-items-center justify-content-center">
+        <div class="chart-wrapper"><canvas id="chartSuccessFail"></canvas></div>
+        <div class="empty-state py-5 d-none" id="emptySuccessFail">
+          <p class="mb-0">No request outcomes recorded for the current filters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="row g-3 mb-4">
+  <div class="col-xl-7">
+    <div class="al-card h-100">
+      <div class="al-card-header flex-wrap">
+        <h2 class="al-card-title"><i class="bi bi-activity text-primary"></i> Response-Time History (Selected API)</h2>
+        <select class="form-select form-select-sm" id="trendApiSelect" style="width: auto; min-width: 200px;"></select>
+      </div>
+      <div class="al-card-body">
+        <div class="chart-wrapper-sm"><canvas id="chartApiHistory"></canvas></div>
+        <div class="empty-state py-4 d-none" id="emptyApiHistory">
+          <p class="mb-0">No historical runs recorded for the selected API within this filter range.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="al-card h-100">
+      <div class="al-card-header">
+        <h2 class="al-card-title"><i class="bi bi-bar-chart-steps text-warning"></i> Performance Distribution</h2>
+      </div>
+      <div class="al-card-body">
+        <div class="chart-wrapper-sm"><canvas id="chartDistribution"></canvas></div>
+        <div class="empty-state py-4 d-none" id="emptyDistribution">
+          <p class="mb-0">No distribution data available yet.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Per-API Breakdown Table -->
+<div class="al-card">
+  <div class="al-card-header">
+    <h2 class="al-card-title"><i class="bi bi-table text-secondary"></i> Endpoint Performance Breakdown</h2>
+  </div>
+  <div class="table-responsive">
+    <table class="al-table">
+      <thead>
+        <tr>
+          <th>API Name</th>
+          <th>Application</th>
+          <th>Method</th>
+          <th>Requests</th>
+          <th>Success</th>
+          <th>Failed</th>
+          <th>Success %</th>
+          <th>Avg Time</th>
+          <th>Min Time</th>
+          <th>Max Time</th>
+        </tr>
+      </thead>
+      <tbody id="anaTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer', { includeChartJs, pageScript }) %>

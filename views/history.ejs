@@ -1,0 +1,53 @@
+<%- include('partials/head', { appName, pageTitle, pageSubtitle, activeNav, routeParams }) %>
+
+<!-- Filters -->
+<div class="al-card mb-4">
+  <div class="al-card-body py-3">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+          <input type="search" class="form-control" id="histSearchInput" placeholder="Search app, API, status, or error..." />
+        </div>
+      </div>
+      <div class="col-md-3">
+        <select class="form-select form-select-sm" id="histApiFilter">
+          <option value="">All APIs</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select class="form-select form-select-sm" id="histResultFilter">
+          <option value="">All Results</option>
+          <option value="success">Success Only</option>
+          <option value="failed">Failed Only</option>
+        </select>
+      </div>
+      <div class="col-md-3 text-md-end">
+        <span class="badge bg-light text-dark border" id="histCountBadge">0 of 0 record(s)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- History Table -->
+<div class="al-card">
+  <div class="table-responsive">
+    <table class="al-table">
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th>API Name</th>
+          <th>Method</th>
+          <th>Response Time</th>
+          <th>HTTP Status</th>
+          <th>Executed At</th>
+          <th>Result</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="historyTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/footer', { includeChartJs, pageScript }) %>

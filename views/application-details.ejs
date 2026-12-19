@@ -1,0 +1,50 @@
+<%- include('partials/head', { appName, pageTitle, pageSubtitle, activeNav, routeParams }) %>
+
+<!-- Application Summary Header Card -->
+<div class="al-card mb-4" id="appDetailsHeaderCard"></div>
+
+<!-- Endpoints Listing Table Card -->
+<div class="al-card" id="endpointsTableCard">
+  <div class="al-card-header flex-wrap">
+    <div class="d-flex flex-wrap align-items-center gap-3">
+      <h2 class="al-card-title mb-0">
+        <i class="bi bi-hdd-network text-primary"></i> Registered Endpoints
+      </h2>
+      <div id="thresholdLegendContainer"></div>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <input type="search" class="form-control form-control-sm" id="epSearchInput" placeholder="Search endpoints..." style="width: 200px;" />
+      <select class="form-select form-select-sm" id="epMethodFilter" style="width: 120px;">
+        <option value="">All Methods</option>
+        <option value="GET">GET</option>
+        <option value="POST">POST</option>
+        <option value="PUT">PUT</option>
+        <option value="PATCH">PATCH</option>
+        <option value="DELETE">DELETE</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="al-table">
+      <thead>
+        <tr>
+          <th>API Name</th>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Last Response</th>
+          <th>Average</th>
+          <th>Min</th>
+          <th>Max</th>
+          <th>Last Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="endpointsTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/app-modals') %>
+<%- include('partials/api-modal') %>
+<%- include('partials/footer', { includeChartJs, pageScript }) %>

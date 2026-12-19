@@ -1,0 +1,53 @@
+<aside class="app-sidebar" id="appSidebar" aria-label="Primary Navigation">
+  <a href="/" class="sidebar-brand">
+    <span class="brand-mark">
+      <i class="bi bi-activity"></i>
+    </span>
+    <div>
+      <div class="brand-title"><%= appName %></div>
+      <div class="brand-subtitle">API Latency Monitor</div>
+    </div>
+  </a>
+
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">Monitoring</div>
+    <a href="/" class="sidebar-link <%= activeNav === 'dashboard' ? 'active' : '' %>">
+      <i class="bi bi-speedometer2"></i>
+      <span>Dashboard</span>
+    </a>
+    <a href="/applications" class="sidebar-link <%= activeNav === 'applications' ? 'active' : '' %>">
+      <i class="bi bi-layers"></i>
+      <span>Applications</span>
+    </a>
+    <a href="/apis" class="sidebar-link <%= activeNav === 'apis' ? 'active' : '' %>">
+      <i class="bi bi-hdd-network"></i>
+      <span>API Endpoints</span>
+    </a>
+
+    <div class="sidebar-section-label mt-2">Insights</div>
+    <a href="/analytics" class="sidebar-link <%= activeNav === 'analytics' ? 'active' : '' %>">
+      <i class="bi bi-graph-up-arrow"></i>
+      <span>Performance Analysis</span>
+    </a>
+    <a href="/history" class="sidebar-link <%= activeNav === 'history' ? 'active' : '' %>">
+      <i class="bi bi-clock-history"></i>
+      <span>Request History</span>
+    </a>
+
+    <div class="sidebar-section-label mt-2">Configuration</div>
+    <a href="/settings" class="sidebar-link <%= activeNav === 'settings' ? 'active' : '' %>">
+      <i class="bi bi-sliders"></i>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="storage-pill">
+      <span class="storage-dot"></span>
+      <span>Local Mode &middot; localStorage</span>
+    </div>
+    <div class="mt-2 px-1 text-secondary" style="font-size: 11px;">
+      Browser-side execution. No database.
+    </div>
+  </div>
+</aside>

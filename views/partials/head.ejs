@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= pageTitle %> — <%= appName %></title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="/vendor/bootstrap-icons/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body
+  data-page="<%= activeNav %>"
+  data-app-id="<%= (routeParams && routeParams.appId) ? routeParams.appId : '' %>"
+  data-api-id="<%= (routeParams && routeParams.apiId) ? routeParams.apiId : '' %>"
+>
+  <div class="app-shell">
+    <%- include('sidebar', { appName, activeNav }) %>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <div class="app-main">
+      <%- include('topbar', { pageTitle, pageSubtitle }) %>
+      <main class="app-content">

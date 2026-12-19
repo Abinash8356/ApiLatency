@@ -1,0 +1,154 @@
+<%- include('partials/head', { appName, pageTitle, pageSubtitle, activeNav, routeParams }) %>
+
+<!-- Onboarding Banner (shown only when 0 applications exist) -->
+<div class="info-notice mb-4 d-none" id="dashboardOnboarding">
+  <i class="bi bi-rocket-takeoff fs-5 text-primary"></i>
+  <div class="flex-grow-1">
+    <div class="fw-semibold mb-1">Welcome to ApiLatency</div>
+    <div class="small mb-2">
+      Start monitoring API response times in three quick steps: register an application, configure its authentication token (optional), and add endpoints to execute live latency checks from your browser.
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="/applications" class="btn btn-primary btn-sm">
+        <i class="bi bi-plus-lg"></i> Register Your First Application
+      </a>
+      <a href="/settings" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-sliders"></i> Review Thresholds &amp; CORS Notes
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Row 1: Primary KPI Cards -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Applications</span>
+        <span class="kpi-icon primary"><i class="bi bi-layers"></i></span>
+      </div>
+      <div class="kpi-value" id="kpiTotalApps">0</div>
+      <div class="kpi-meta">Registered services</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">API Endpoints</span>
+        <span class="kpi-icon indigo"><i class="bi bi-hdd-network"></i></span>
+      </div>
+      <div class="kpi-value" id="kpiTotalEndpoints">0</div>
+      <div class="kpi-meta">Tracked routes</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Requests Executed</span>
+        <span class="kpi-icon slate"><i class="bi bi-lightning-charge"></i></span>
+      </div>
+      <div class="kpi-value" id="kpiTotalRequests">0</div>
+      <div class="kpi-meta">Recorded locally</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Avg Response Time</span>
+        <span class="kpi-icon primary"><i class="bi bi-stopwatch"></i></span>
+      </div>
+      <div id="kpiAvgLatency" class="my-1"><span class="text-muted fs-5">—</span></div>
+      <div class="kpi-meta">Across all executions</div>
+    </div>
+  </div>
+</div>
+
+<!-- Row 2: Latency Extremes & Success/Failure -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Fastest API</span>
+        <span class="kpi-icon success"><i class="bi bi-speedometer2"></i></span>
+      </div>
+      <div class="kpi-value font-mono" style="font-size: 20px;" id="kpiFastestVal">—</div>
+      <div class="kpi-meta" id="kpiFastestName">No requests yet</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Slowest API</span>
+        <span class="kpi-icon warning"><i class="bi bi-hourglass-split"></i></span>
+      </div>
+      <div class="kpi-value font-mono" style="font-size: 20px;" id="kpiSlowestVal">—</div>
+      <div class="kpi-meta" id="kpiSlowestName">No requests yet</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Successful</span>
+        <span class="kpi-icon success"><i class="bi bi-check-circle"></i></span>
+      </div>
+      <div class="kpi-value text-success" id="kpiSuccessCount">0</div>
+      <div class="kpi-meta" id="kpiSuccessRate">—</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span class="kpi-label">Failed</span>
+        <span class="kpi-icon danger"><i class="bi bi-x-circle"></i></span>
+      </div>
+      <div class="kpi-value text-danger" id="kpiFailCount">0</div>
+      <div class="kpi-meta" id="kpiFailRate">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- Performance Chart -->
+<div class="al-card mb-4">
+  <div class="al-card-header flex-wrap">
+    <h2 class="al-card-title">
+      <i class="bi bi-bar-chart-line text-primary"></i> API Response Times (Average)
+    </h2>
+    <div id="dashboardLegend"></div>
+  </div>
+  <div class="al-card-body" id="dashboardChartContainer"></div>
+</div>
+
+<!-- Slowest APIs & Recently Tested APIs -->
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="al-card h-100">
+      <div class="al-card-header">
+        <h2 class="al-card-title">
+          <i class="bi bi-exclamation-triangle text-warning"></i> Slowest APIs
+        </h2>
+        <a href="/analytics" class="small text-decoration-none">Full analysis <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div id="slowestApisList"></div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="al-card h-100">
+      <div class="al-card-header">
+        <h2 class="al-card-title">
+          <i class="bi bi-clock-history text-primary"></i> Recently Tested APIs
+        </h2>
+        <a href="/history" class="small text-decoration-none">View history <i class="bi bi-arrow-right"></i></a>
+      </div>
+      <div id="recentTestsList"></div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer', { includeChartJs, pageScript }) %>

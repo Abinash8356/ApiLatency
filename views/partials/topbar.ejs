@@ -1,0 +1,14 @@
+<header class="app-topbar">
+  <div class="topbar-title-group">
+    <button type="button" class="btn btn-outline-secondary btn-sm mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation">
+      <i class="bi bi-list fs-6"></i>
+    </button>
+    <div class="min-w-0">
+      <h1 class="topbar-title text-truncate" id="topbarTitle"><%= pageTitle %></h1>
+      <% if (pageSubtitle) { %>
+        <p class="topbar-subtitle text-truncate" id="topbarSubtitle"><%= pageSubtitle %></p>
+      <% } %>
+    </div>
+  </div>
+  <div class="topbar-actions" id="topbarActions"></div>
+</header>
