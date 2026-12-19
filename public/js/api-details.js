@@ -169,7 +169,12 @@
                 </button>
               </div>
             </div>
-            <div class="full-url-preview mb-2">${UI.escapeHtml(fullUrl)}</div>
+            <div class="full-url-preview full-url-preview-copyable mb-2">
+              <span class="min-w-0 flex-grow-1">${UI.escapeHtml(fullUrl)}</span>
+              <button type="button" class="copy-inline-btn" id="copyFullUrlBtn" title="Copy URL" aria-label="Copy full URL">
+                <i class="bi bi-clipboard"></i>
+              </button>
+            </div>
             ${endpoint.description ? `<p class="small text-muted mb-0 mt-2">${UI.escapeHtml(endpoint.description)}</p>` : ''}
           </div>
         </div>
@@ -316,6 +321,13 @@
       document.getElementById('topbarTestBtn')?.addEventListener('click', (e) => bindTest(e.currentTarget));
       document.getElementById('cardTestBtn')?.addEventListener('click', (e) => bindTest(e.currentTarget));
       document.getElementById('copyCurlBtn')?.addEventListener('click', (e) => UI.copyAsCurl(apiId, e.currentTarget));
+      document.getElementById('copyFullUrlBtn')?.addEventListener('click', (e) =>
+        UI.copyText(fullUrl, {
+          button: e.currentTarget,
+          successMessage: 'Full endpoint URL copied to clipboard.',
+          title: 'URL Copied'
+        })
+      );
 
       container.querySelectorAll('[data-delete-history]').forEach((btn) => {
         btn.addEventListener('click', () => {
